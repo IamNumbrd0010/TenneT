@@ -29,14 +29,14 @@ export const personalInfo = {
 
   // Contact details & Direct channels
   contact: {
-    email: "abdulsalamjamiu10@gmail.com", // Replace with your primary email
+    email: "contact@tennet.com.ng", // Replace with your primary email
     whatsappNumber: "+2349061307236", // Replace with your WhatsApp number (international format)
     whatsappDisplay: "+234 (0) 906 130 7236",
     whatsappMessage: "Hello Tennet, I would like to discuss a web project.",
     github: "https://github.com/IamNumbrd0010",
     linkedin: "https://linkedin.com",
     twitter: "https://x.com",
-    instagram: "https://instagram.com",
+    instagram: "https://instagram.com/tennet.ng",
   },
 
   // Core capabilities / Technical skills

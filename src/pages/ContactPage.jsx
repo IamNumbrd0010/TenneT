@@ -1,50 +1,66 @@
-import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Mail, MessageSquare, ArrowUpRight, Github, Linkedin, Twitter, Check, Send, Copy, Sparkles } from 'lucide-react';
-import { personalInfo } from '../data/personal.js';
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import {
+  Mail,
+  MessageSquare,
+  ArrowUpRight,
+  Github,
+  Linkedin,
+  Twitter,
+  Check,
+  Send,
+  Copy,
+  Sparkles,
+} from "lucide-react";
+import { personalInfo } from "../data/personal.js";
+import { sendTennetInquiry } from "../lib/emailjs.js";
 
 export default function ContactPage() {
   const [searchParams] = useSearchParams();
   const { contact } = personalInfo;
 
-  const initialType = searchParams.get('type') || 'New Website';
-  const initialScope = searchParams.get('scope') || '';
+  const initialType = searchParams.get("type") || "New Website";
+  const initialScope = searchParams.get("scope") || "";
 
   const [formState, setFormState] = useState({
-    name: '',
-    email: '',
+    name: "",
+    email: "",
     projectType: initialType,
-    timeline: 'Within 1 Month',
-    budget: 'Flexible',
-    message: initialScope ? `Scope details: ${initialScope}` : '',
+    timeline: "Within 1 Month",
+    budget: "Flexible",
+    message: initialScope ? `Scope details: ${initialScope}` : "",
   });
 
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   useEffect(() => {
-    if (searchParams.get('type')) {
+    if (searchParams.get("type")) {
       setFormState((prev) => ({
         ...prev,
-        projectType: searchParams.get('type'),
-        message: searchParams.get('scope') ? `Selected Scope: ${searchParams.get('scope')}` : prev.message,
+        projectType: searchParams.get("type"),
+        message: searchParams.get("scope")
+          ? `Selected Scope: ${searchParams.get("scope")}`
+          : prev.message,
       }));
     }
   }, [searchParams]);
 
   const projectTypes = [
-    'New Website',
-    'E-Commerce Store',
-    'Frontend / Dev Role',
-    'Website Redesign',
-    'Custom Web App',
+    "New Website",
+    "E-Commerce Store",
+    "Frontend / Dev Role",
+    "Website Re-design",
+    "Custom Web App",
   ];
 
   const timelines = [
-    'ASAP / 1-2 Weeks',
-    'Within 1 Month',
-    '2-3 Months',
-    'Flexible',
+    "ASAP / 1-2 Weeks",
+    "Within 1 Month",
+    "2-3 Months",
+    "Flexible",
   ];
 
   const handleCopyEmail = () => {
@@ -53,23 +69,46 @@ export default function ContactPage() {
     setTimeout(() => setCopiedEmail(false), 2500);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`[Tennet Inquiry] ${formState.projectType} from ${formState.name || 'Visitor'}`);
-    const body = encodeURIComponent(
-      `Name: ${formState.name}\nEmail: ${formState.email}\nInquiry Type: ${formState.projectType}\nTimeline: ${formState.timeline}\nBudget: ${formState.budget}\n\nProject Brief:\n${formState.message}`
-    );
 
-    window.location.href = `mailto:${contact.email}?subject=${subject}&body=${body}`;
-    setIsSubmitted(true);
+    setIsSending(true);
+    setSubmitError("");
+
+    try {
+      await sendTennetInquiry({
+        name: formState.name,
+        email: formState.email,
+        projectType: formState.projectType,
+        timeline: "Not specified",
+        budget: formState.budgetOrTimeline,
+        message: formState.message,
+      });
+
+      setIsSubmitted(true);
+    } catch (error) {
+      console.error("Tennet email submission failed:", error);
+
+      setSubmitError(
+        "Your message could not be sent. Please try again or contact us directly by email."
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const handleWhatsAppSend = () => {
     const text = encodeURIComponent(
-      `Hi Jamiu / Tennet,\nMy name is ${formState.name || 'a visitor'} and I'm reaching out about a ${formState.projectType}.\nTimeline: ${formState.timeline}\nDetails: ${formState.message || 'I would like to discuss working together.'}`
+      `Hi Jamiu / Tennet,\nMy name is ${
+        formState.name || "a visitor"
+      } and I'm reaching out about a ${formState.projectType}.\nTimeline: ${
+        formState.timeline
+      }\nDetails: ${
+        formState.message || "I would like to discuss working together."
+      }`
     );
-    const cleanNumber = contact.whatsappNumber.replace(/[^0-9]/g, '');
-    window.open(`https://wa.me/${cleanNumber}?text=${text}`, '_blank');
+    const cleanNumber = contact.whatsappNumber.replace(/[^0-9]/g, "");
+    window.open(`https://wa.me/${cleanNumber}?text=${text}`, "_blank");
   };
 
   return (
@@ -91,7 +130,9 @@ export default function ContactPage() {
             </h1>
 
             <p className="mt-6 text-base sm:text-lg text-neutral-300 leading-relaxed font-light">
-              Have a project, business idea, or website that needs to exist? Or are you hiring for a frontend engineering role? Let's discuss requirements, timelines, and how to bring it to life.
+              Have a project, business idea, or website that needs to exist? Or
+              are you hiring for a frontend engineering role? Let's discuss
+              requirements, timelines, and how to bring it to life.
             </p>
 
             {/* Direct Cards */}
@@ -106,7 +147,9 @@ export default function ContactPage() {
                     <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-400 block">
                       Direct Email
                     </span>
-                    <span className="text-sm font-semibold text-white font-mono">{contact.email}</span>
+                    <span className="text-sm font-semibold text-white font-mono">
+                      {contact.email}
+                    </span>
                   </div>
                 </div>
 
@@ -114,8 +157,7 @@ export default function ContactPage() {
                   type="button"
                   onClick={handleCopyEmail}
                   className="px-3 py-1.5 rounded bg-white/5 hover:bg-blue-600 text-xs text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer"
-                  title="Copy email to clipboard"
-                >
+                  title="Copy email to clipboard">
                   {copiedEmail ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -135,8 +177,7 @@ export default function ContactPage() {
                 <button
                   type="button"
                   onClick={handleWhatsAppSend}
-                  className="w-full group flex items-center justify-between p-4 rounded-xl bg-[#12141c] border border-emerald-500/20 hover:border-emerald-500/50 transition-all text-left cursor-pointer"
-                >
+                  className="w-full group flex items-center justify-between p-4 rounded-xl bg-[#12141c] border border-emerald-500/20 hover:border-emerald-500/50 transition-all text-left cursor-pointer">
                   <div className="flex items-center gap-3">
                     <div className="p-2.5 rounded-lg bg-emerald-500/10 group-hover:bg-emerald-500 text-emerald-400 group-hover:text-white transition-colors">
                       <MessageSquare className="w-5 h-5" />
@@ -145,7 +186,9 @@ export default function ContactPage() {
                       <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-400 block">
                         Instant WhatsApp Chat
                       </span>
-                      <span className="text-sm font-semibold text-white">Chat Directly with Developer</span>
+                      <span className="text-sm font-semibold text-white">
+                        Chat Directly with Developer
+                      </span>
                     </div>
                   </div>
                   <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-white transition-transform" />
@@ -164,8 +207,7 @@ export default function ContactPage() {
                     href={contact.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-mono hover:text-blue-400 transition-colors"
-                  >
+                    className="flex items-center gap-1.5 text-xs font-mono hover:text-blue-400 transition-colors">
                     <Github className="w-4 h-4" />
                     <span>GitHub</span>
                   </a>
@@ -175,8 +217,7 @@ export default function ContactPage() {
                     href={contact.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-mono hover:text-blue-400 transition-colors"
-                  >
+                    className="flex items-center gap-1.5 text-xs font-mono hover:text-blue-400 transition-colors">
                     <Linkedin className="w-4 h-4" />
                     <span>LinkedIn</span>
                   </a>
@@ -186,8 +227,7 @@ export default function ContactPage() {
                     href={contact.twitter}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-mono hover:text-blue-400 transition-colors"
-                  >
+                    className="flex items-center gap-1.5 text-xs font-mono hover:text-blue-400 transition-colors">
                     <Twitter className="w-4 h-4" />
                     <span>X</span>
                   </a>
@@ -203,30 +243,32 @@ export default function ContactPage() {
                 Project Inquiry &amp; Brief Builder
               </h2>
               <p className="text-xs sm:text-sm text-neutral-400 mb-6">
-                Fill in the details below to email me directly or launch a formatted WhatsApp chat.
+                Fill in the details below to email me directly or launch a
+                formatted WhatsApp chat.
               </p>
 
               {isSubmitted ? (
                 <div className="p-8 rounded-xl bg-blue-950/30 border border-blue-500/40 text-center space-y-4">
                   <Check className="w-10 h-10 text-blue-400 mx-auto" />
-                  <h3 className="text-lg font-bold text-white">Inquiry Prepared</h3>
+                  <h3 className="text-lg font-bold text-white">
+                    Message Sent Successfully
+                  </h3>
                   <p className="text-sm text-neutral-300 max-w-md mx-auto">
-                    Your email client has opened with your project brief. You can also click below to chat on WhatsApp if you prefer a quick direct reply!
+                    Thank you for reaching out to Tennet. Your inquiry has been
+                    delivered successfully. We'll get back to you soon.
                   </p>
                   <div className="pt-2 flex justify-center gap-4">
                     <button
                       type="button"
                       onClick={handleWhatsAppSend}
-                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-md flex items-center gap-2 cursor-pointer"
-                    >
+                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-md flex items-center gap-2 cursor-pointer">
                       <MessageSquare className="w-4 h-4" />
                       <span>Chat on WhatsApp</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setIsSubmitted(false)}
-                      className="px-4 py-2 bg-white/5 hover:bg-white/10 text-white text-xs rounded-md cursor-pointer"
-                    >
+                      className="px-4 py-2 bg-white/5 hover:bg-white/10 text-white text-xs rounded-md cursor-pointer">
                       Reset Form
                     </button>
                   </div>
@@ -243,13 +285,14 @@ export default function ContactPage() {
                         <button
                           key={type}
                           type="button"
-                          onClick={() => setFormState({ ...formState, projectType: type })}
+                          onClick={() =>
+                            setFormState({ ...formState, projectType: type })
+                          }
                           className={`px-3.5 py-1.5 rounded-md text-xs font-mono transition-all cursor-pointer ${
                             formState.projectType === type
-                              ? 'bg-blue-600 text-white font-semibold shadow-md shadow-blue-600/30'
-                              : 'bg-[#0d0f15] text-neutral-400 hover:text-white border border-white/5'
-                          }`}
-                        >
+                              ? "bg-blue-600 text-white font-semibold shadow-md shadow-blue-600/30"
+                              : "bg-[#0d0f15] text-neutral-400 hover:text-white border border-white/5"
+                          }`}>
                           {type}
                         </button>
                       ))}
@@ -266,13 +309,14 @@ export default function ContactPage() {
                         <button
                           key={time}
                           type="button"
-                          onClick={() => setFormState({ ...formState, timeline: time })}
+                          onClick={() =>
+                            setFormState({ ...formState, timeline: time })
+                          }
                           className={`p-2 text-xs rounded-md text-center transition-all cursor-pointer ${
                             formState.timeline === time
-                              ? 'bg-blue-600 text-white font-semibold'
-                              : 'bg-[#0d0f15] text-neutral-400 hover:text-white border border-white/5'
-                          }`}
-                        >
+                              ? "bg-blue-600 text-white font-semibold"
+                              : "bg-[#0d0f15] text-neutral-400 hover:text-white border border-white/5"
+                          }`}>
                           {time}
                         </button>
                       ))}
@@ -282,7 +326,9 @@ export default function ContactPage() {
                   {/* Name and Email */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="name" className="block text-xs font-mono text-neutral-400 mb-1">
+                      <label
+                        htmlFor="name"
+                        className="block text-xs font-mono text-neutral-400 mb-1">
                         Your Name
                       </label>
                       <input
@@ -290,14 +336,18 @@ export default function ContactPage() {
                         type="text"
                         required
                         value={formState.name}
-                        onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                        onChange={(e) =>
+                          setFormState({ ...formState, name: e.target.value })
+                        }
                         placeholder="Alex Morgan"
                         className="w-full px-3.5 py-2.5 rounded-lg bg-[#0e1017] border border-white/10 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="email" className="block text-xs font-mono text-neutral-400 mb-1">
+                      <label
+                        htmlFor="email"
+                        className="block text-xs font-mono text-neutral-400 mb-1">
                         Your Email
                       </label>
                       <input
@@ -305,7 +355,9 @@ export default function ContactPage() {
                         type="email"
                         required
                         value={formState.email}
-                        onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                        onChange={(e) =>
+                          setFormState({ ...formState, email: e.target.value })
+                        }
                         placeholder="alex@company.com"
                         className="w-full px-3.5 py-2.5 rounded-lg bg-[#0e1017] border border-white/10 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
                       />
@@ -314,7 +366,9 @@ export default function ContactPage() {
 
                   {/* Message */}
                   <div>
-                    <label htmlFor="message" className="block text-xs font-mono text-neutral-400 mb-1">
+                    <label
+                      htmlFor="message"
+                      className="block text-xs font-mono text-neutral-400 mb-1">
                       Project Goals / Scope Notes
                     </label>
                     <textarea
@@ -322,27 +376,38 @@ export default function ContactPage() {
                       rows={4}
                       required
                       value={formState.message}
-                      onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                      onChange={(e) =>
+                        setFormState({ ...formState, message: e.target.value })
+                      }
                       placeholder="Tell me about your business, the website you need, or the role you are looking to fill..."
                       className="w-full px-3.5 py-2.5 rounded-lg bg-[#0e1017] border border-white/10 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors resize-none"
                     />
                   </div>
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="p-3 rounded-lg bg-red-950/30 border border-red-500/30 text-red-300 text-xs">
+                      {submitError}
+                    </div>
+                  )}
 
                   {/* Action Buttons */}
                   <div className="pt-2 flex flex-col sm:flex-row gap-3">
                     <button
                       type="submit"
-                      className="flex-1 py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-blue-600/30"
-                    >
+                      disabled={isSending}
+                      className="flex-1 py-3 bg-[#ff5a1f] hover:bg-[#ff7a45] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#ff5a1f]/20">
                       <Send className="w-3.5 h-3.5" />
-                      <span>Send via Email ↗</span>
+
+                      <span>
+                        {isSending ? "Sending..." : "Send via Email ↗"}
+                      </span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleWhatsAppSend}
-                      className="py-3.5 px-5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 font-semibold text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                    >
+                      className="py-3.5 px-5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 font-semibold text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer">
                       <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
                       <span>WhatsApp Quick Send</span>
                     </button>

@@ -32,6 +32,20 @@ export const team = [
       email: "abdulsalamjamiu10@gmail.com",
     },
   },
+  {
+    id: "ayomide-Adebayo",
+    name: "Ayomide Adebayo",
+    role: "Creative Director",
+    specialty: "Brand Identity & Visual Direction",
+    image: founderPhoto,
+    bio: "Bridging the gap between conceptual brand storytelling and digital interfaces",
+    isFounder: false,
+    links: {
+      portfolio: "https://example.com",
+      linkedin: "https://linkedin.com",
+      email: "adelinks001@gmail.com",
+    },
+  },
   // To add a new team member in the future, simply uncomment and edit:
   /*
   {

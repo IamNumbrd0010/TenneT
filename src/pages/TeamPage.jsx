@@ -1,7 +1,17 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { Users, UserPlus, Github, Linkedin, Mail, ArrowUpRight, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
-import { team } from '../data/team.js';
+import React from "react";
+import { Link } from "react-router-dom";
+import {
+  Users,
+  UserPlus,
+  Github,
+  Linkedin,
+  Mail,
+  ArrowUpRight,
+  ArrowRight,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { team } from "../data/team.js";
 
 export default function TeamPage() {
   const founder = team[0];
@@ -21,7 +31,9 @@ export default function TeamPage() {
           </h1>
 
           <p className="mt-4 text-base sm:text-lg text-neutral-300 max-w-2xl leading-relaxed">
-            Tennet is currently led by founder and frontend developer Jamiu Abdulsalam, structured to assemble specialized collaborators as project visions scale.
+            Tennet is currently led by founder and frontend developer Jamiu
+            Abdulsalam, and Creative Director Ayomide, structured to assemble
+            specialized collaborators as project visions scale.
           </p>
         </div>
 
@@ -42,10 +54,16 @@ export default function TeamPage() {
               </div>
 
               <div className="flex items-baseline justify-between gap-2">
-                <h2 className="font-display text-2xl font-bold text-white">{founder.name}</h2>
-                <span className="text-xs font-mono uppercase text-blue-400 font-semibold">Lead Developer</span>
+                <h2 className="font-display text-2xl font-bold text-white">
+                  {founder.name}
+                </h2>
+                <span className="text-xs font-mono uppercase text-blue-400 font-semibold">
+                  Lead Developer
+                </span>
               </div>
-              <p className="text-xs font-mono text-neutral-400 mt-1">{founder.role}</p>
+              <p className="text-xs font-mono text-neutral-400 mt-1">
+                {founder.role}
+              </p>
 
               <p className="text-sm text-neutral-300 mt-4 leading-relaxed font-light">
                 {founder.bio}
@@ -53,15 +71,16 @@ export default function TeamPage() {
             </div>
 
             <div className="mt-8 pt-6 border-t border-white/8 flex items-center justify-between">
-              <span className="text-xs font-mono text-neutral-400">Direct Channels:</span>
+              <span className="text-xs font-mono text-neutral-400">
+                Direct Channels:
+              </span>
               <div className="flex items-center gap-3 text-neutral-400">
                 {founder.links.github && (
                   <a
                     href={founder.links.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 hover:text-blue-400 transition-colors"
-                  >
+                    className="p-1.5 hover:text-blue-400 transition-colors">
                     <Github className="w-4 h-4" />
                   </a>
                 )}
@@ -70,20 +89,83 @@ export default function TeamPage() {
                     href={founder.links.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 hover:text-blue-400 transition-colors"
-                  >
+                    className="p-1.5 hover:text-blue-400 transition-colors">
                     <Linkedin className="w-4 h-4" />
                   </a>
                 )}
                 <a
                   href={`mailto:${founder.links.email}`}
-                  className="p-1.5 hover:text-blue-400 transition-colors"
-                >
+                  className="p-1.5 hover:text-blue-400 transition-colors">
                   <Mail className="w-4 h-4" />
                 </a>
               </div>
             </div>
           </div>
+
+
+{/* Additional Team Members */}
+{team.slice(1).map((member) => (
+  <div
+    key={member.id || member.name}
+    className="md:col-span-6 bg-[#12141c] rounded-2xl border border-white/8 p-8 flex flex-col justify-between shadow-xl"
+  >
+    <div>
+      <div className="aspect-square max-w-sm mx-auto sm:mx-0 rounded-xl overflow-hidden bg-[#0d0e15] mb-6 border border-white/5">
+        <img
+          src={member.image}
+          alt={member.name}
+          className="w-full h-full object-cover"
+        />
+      </div>
+
+      <h2 className="font-display text-2xl font-bold text-white">
+        {member.name}
+      </h2>
+
+      <p className="text-xs font-mono text-neutral-400 mt-1">
+        {member.role}
+      </p>
+
+      {member.specialty && (
+        <p className="text-xs text-blue-400 mt-2">
+          {member.specialty}
+        </p>
+      )}
+
+      <p className="text-sm text-neutral-300 mt-4 leading-relaxed font-light">
+        {member.bio}
+      </p>
+    </div>
+
+    {member.links && (
+      <div className="mt-8 pt-6 border-t border-white/8 flex items-center gap-4 text-neutral-400">
+        {member.links.github && (
+          <a href={member.links.github} target="_blank" rel="noopener noreferrer">
+            <Github className="w-4 h-4 hover:text-blue-400" />
+          </a>
+        )}
+
+        {member.links.linkedin && (
+          <a href={member.links.linkedin} target="_blank" rel="noopener noreferrer">
+            <Linkedin className="w-4 h-4 hover:text-blue-400" />
+          </a>
+        )}
+
+        {member.links.portfolio && (
+          <a href={member.links.portfolio} target="_blank" rel="noopener noreferrer">
+            <ArrowUpRight className="w-4 h-4 hover:text-blue-400" />
+          </a>
+        )}
+
+        {member.links.email && (
+          <a href={`mailto:${member.links.email}`}>
+            <Mail className="w-4 h-4 hover:text-blue-400" />
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+))}
 
           {/* Studio Collective & Future Expansion Card */}
           <div className="md:col-span-6 bg-[#0e1017] rounded-2xl border border-dashed border-blue-500/30 p-8 flex flex-col justify-between">
@@ -98,11 +180,16 @@ export default function TeamPage() {
               </h2>
 
               <p className="text-sm text-neutral-300 leading-relaxed mb-4 font-light">
-                Tennet operates on an agile studio model. Rather than carrying bloated agency overhead that gets passed along to clients, every project is personally led and engineered by me.
+                Tennet operates on an agile studio model. Rather than carrying
+                bloated agency overhead that gets passed along to clients, every
+                project is personally led and engineered by me.
               </p>
 
               <p className="text-sm text-neutral-300 leading-relaxed mb-6 font-light">
-                When large-scale client initiatives require dedicated brand strategy, editorial photography, 3D assets, or technical copywriting, Tennet taps into a curated roster of trusted creative collaborators.
+                When large-scale client initiatives require dedicated brand
+                strategy, editorial photography, 3D assets, or technical
+                copywriting, Tennet taps into a curated roster of trusted
+                creative collaborators.
               </p>
 
               <div className="space-y-3 p-4 rounded-xl bg-[#12141c] border border-white/5 text-xs text-neutral-300">
@@ -119,11 +206,12 @@ export default function TeamPage() {
             </div>
 
             <div className="mt-8 pt-6 border-t border-white/8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <span className="text-xs font-mono text-neutral-400">Want to join the collaborator roster?</span>
+              <span className="text-xs font-mono text-neutral-400">
+                Want to join the collaborator roster?
+              </span>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-blue-400 hover:text-blue-300 font-semibold"
-              >
+                className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-blue-400 hover:text-blue-300 font-semibold">
                 <span>Get in touch</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>

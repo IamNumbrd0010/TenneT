@@ -33,13 +33,13 @@ export const team = [
     },
   },
   {
-    id: "ayomide-Adebayo",
+    id: "ayomide-adebayo",
     name: "Ayomide Adebayo",
     role: "Creative Director",
     specialty: "Brand Identity & Visual Direction",
     image: founderPhoto,
     bio: "Bridging the gap between conceptual brand storytelling and digital interfaces",
-    isFounder: false,
+    isFounder: true,
     links: {
       portfolio: "https://example.com",
       linkedin: "https://linkedin.com",
